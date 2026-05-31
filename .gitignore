@@ -1,0 +1,10 @@
+backend/__pycache__/
+backend/.env
+backend/auth.py
+backend/users.db
+backend/chroma_db/
+backend/bm25.pkl
+backend/chunks.pkl
+
+frontend/node_modules/
+venv/
