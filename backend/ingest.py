@@ -5,7 +5,6 @@ import pandas as pd
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
 from langchain_community.vectorstores import Chroma
 from langchain_community.embeddings import HuggingFaceEmbeddings
 
@@ -70,9 +69,9 @@ print(f"Created {len(chunks)} chunks")
 
 
 embedding = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2"
+    # model_name="sentence-transformers/all-MiniLM-L6-v2"
+    model_name="BAAI/bge-base-en-v1.5"
 )
-
 
 db = Chroma.from_documents(
     documents=chunks,
@@ -105,64 +104,64 @@ with open("chunks.pkl", "wb") as f:
 print("Chunks saved successfully")
 
 
-def hybrid_search(query, k=5):
+# def hybrid_search(query, k=5):
 
 
-    semantic_results = db.similarity_search_with_score(
-        query,
-        k=k
-    )
+#     semantic_results = db.similarity_search_with_score(
+#         query,
+#         k=k
+#     )
 
-    semantic_scores = {}
+#     semantic_scores = {}
 
-    for doc, score in semantic_results:
+#     for doc, score in semantic_results:
 
-        semantic_scores[doc.page_content] = {
-            "doc": doc,
-            "semantic_score": 1 / (1 + score)
-        }
+#         semantic_scores[doc.page_content] = {
+#             "doc": doc,
+#             "semantic_score": 1 / (1 + score)
+#         }
 
-    tokenized_query = query.lower().split()
+#     tokenized_query = query.lower().split()
 
-    bm25_scores = bm25.get_scores(tokenized_query)
+#     bm25_scores = bm25.get_scores(tokenized_query)
 
-    top_bm25_idx = np.argsort(bm25_scores)[::-1][:k]
+#     top_bm25_idx = np.argsort(bm25_scores)[::-1][:k]
 
-    bm25_results = {}
+#     bm25_results = {}
 
-    for idx in top_bm25_idx:
+#     for idx in top_bm25_idx:
 
-        chunk = chunks[idx]
+#         chunk = chunks[idx]
 
-        bm25_results[chunk.page_content] = {
-            "doc": chunk,
-            "bm25_score": bm25_scores[idx]
-        }
+#         bm25_results[chunk.page_content] = {
+#             "doc": chunk,
+#             "bm25_score": bm25_scores[idx]
+#         }
 
-    combined = {}
+#     combined = {}
 
-    for content, data in semantic_scores.items():
+#     for content, data in semantic_scores.items():
 
-        combined[content] = {
-            "doc": data["doc"],
-            "score": data["semantic_score"]
-        }
+#         combined[content] = {
+#             "doc": data["doc"],
+#             "score": data["semantic_score"]
+#         }
 
-    for content, data in bm25_results.items():
+#     for content, data in bm25_results.items():
 
-        if content in combined:
-            combined[content]["score"] += data["bm25_score"]
-        else:
-            combined[content] = {
-                "doc": data["doc"],
-                "score": data["bm25_score"]
-            }
+#         if content in combined:
+#             combined[content]["score"] += data["bm25_score"]
+#         else:
+#             combined[content] = {
+#                 "doc": data["doc"],
+#                 "score": data["bm25_score"]
+#             }
 
-    final_results = sorted(
-        combined.values(),
-        key=lambda x: x["score"],
-        reverse=True
-    )
+#     final_results = sorted(
+#         combined.values(),
+#         key=lambda x: x["score"],
+#         reverse=True
+#     )
 
-    return final_results[:k]
+#     return final_results[:k]
 
